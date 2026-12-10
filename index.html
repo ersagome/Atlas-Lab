@@ -571,6 +571,30 @@
     </div>
   </div>
 
+
+  <!-- ===================== IN-PAGE LAB VIEWER (NO NEW TABS) ===================== -->
+  <div id="labViewerOverlay" class="hidden fixed inset-0 z-[9999] flex flex-col bg-slate-950">
+    <header class="h-13 sm:h-14 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 sm:px-5 flex items-center justify-between gap-3 text-white shrink-0 shadow-md">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="labViewerBackBtn" type="button" onclick="closeLabInPage()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] border border-slate-700 text-xs sm:text-sm font-bold text-white transition cursor-pointer shrink-0">
+          <span>←</span>
+          <span>Volver al Hub</span>
+        </button>
+        <div class="h-5 w-px bg-slate-700 hidden sm:block"></div>
+        <div class="min-w-0">
+          <p id="labViewerTitle" class="text-sm sm:text-base font-extrabold tracking-tight truncate">AnatoLab</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="labViewerReloadBtn" type="button" onclick="reloadLabInPage()" title="Recargar laboratorio" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-semibold text-slate-200 transition cursor-pointer">
+          <span>↻</span>
+          <span class="hidden sm:inline">Recargar</span>
+        </button>
+      </div>
+    </header>
+    <iframe id="labViewerFrame" src="about:blank" class="w-full flex-1 border-0 bg-white" title="Visor de Laboratorio AnatoLab"></iframe>
+  </div>
+
   <script>
     const PORTAL_MODE = 'local'; // Replaced with 'local' inside ZIP index.html
 
@@ -1055,7 +1079,7 @@
       const lab = LABS.find(l => l.id === state.selectedLabId) || LABS[0];
       const isDone = state.completedLabs.includes(lab.id);
       const launchBtn = PORTAL_MODE === 'local'
-        ? `<a href="${lab.file}" target="_blank" rel="noopener" class="w-full py-4 px-5 rounded-2xl text-white bg-gradient-to-r ${lab.gradient} hover:brightness-110 active:scale-[0.99] transition-all flex items-center justify-between gap-4 shadow-lg hover:shadow-xl">
+        ? `<button type="button" onclick="openLabInPage('${lab.id}')" class="w-full text-left cursor-pointer py-4 px-5 rounded-2xl text-white bg-gradient-to-r ${lab.gradient} hover:brightness-110 active:scale-[0.99] transition-all flex items-center justify-between gap-4 shadow-lg hover:shadow-xl">
             <div class="flex items-center gap-3.5 text-left">
               <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
                 <i data-lucide="external-link" class="w-6 h-6"></i>
@@ -1066,7 +1090,7 @@
               </div>
             </div>
             <span class="px-3.5 py-2 rounded-xl bg-white/20 text-xs sm:text-sm font-extrabold shrink-0">Lanzar →</span>
-          </a>`
+          </button>`
         : `<button id="hubLaunchModalBtn" class="w-full py-4 px-5 rounded-2xl text-white bg-gradient-to-r ${lab.gradient} hover:brightness-110 active:scale-[0.99] transition-all flex items-center justify-between gap-4 shadow-lg hover:shadow-xl cursor-pointer">
             <div class="flex items-center gap-3.5 text-left">
               <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
@@ -1179,7 +1203,7 @@
         const l = LABS.find(x => x.id === lid);
         if (!l) return '';
         const action = PORTAL_MODE === 'local'
-          ? `<a href="${l.file}" target="_blank" rel="noopener" class="text-xs font-bold text-sky-700 hover:text-sky-900">Abrir →</a>`
+          ? `<button type="button" onclick="openLabInPage('${l.id}')" class="text-xs font-bold text-sky-700 hover:text-sky-900 cursor-pointer">Abrir →</button>`
           : `<button data-open-lab="${l.id}" class="inter-open-lab text-xs font-bold text-sky-700 hover:text-sky-900">Ver Lab →</button>`;
         return `
           <div class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
@@ -1377,7 +1401,7 @@
       grid.innerHTML = filtered.map(lab => {
         const isDone = state.completedLabs.includes(lab.id);
         const actionBtn = PORTAL_MODE === 'local'
-          ? `<a href="${lab.file}" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r ${lab.gradient} hover:opacity-95 transition inline-flex items-center gap-1">Abrir Atlas <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>`
+          ? `<button type="button" onclick="openLabInPage('${lab.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r ${lab.gradient} hover:opacity-95 transition inline-flex items-center gap-1 cursor-pointer">Abrir Atlas <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>`
           : `<button data-open-modal="${lab.id}" class="cat-modal-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r ${lab.gradient} hover:opacity-95 transition inline-flex items-center gap-1">Ver Ficha <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>`;
 
         return `
@@ -1495,7 +1519,68 @@
       renderMasterBody();
       renderHubSelectedCard();
       if (window.lucide) lucide.createIcons();
+      syncLabFromHash();
     });
+
+    // ===================== IN-PAGE LAB VIEWER CONTROLLER =====================
+    let currentOpenLabId = null;
+
+    function openLabInPage(labId, updateHash = true) {
+      const lab = LABS.find(x => x.id === labId);
+      if (!lab) return;
+      const overlay = document.getElementById('labViewerOverlay');
+      const frame = document.getElementById('labViewerFrame');
+      const titleEl = document.getElementById('labViewerTitle');
+      if (!overlay || !frame) return;
+
+      currentOpenLabId = lab.id;
+      if (titleEl) titleEl.textContent = lab.name + (lab.subtitle ? ' · ' + lab.subtitle : '');
+      frame.src = lab.file;
+      overlay.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      if (updateHash) {
+        const targetHash = '#lab/' + lab.id;
+        if (window.location.hash !== targetHash) {
+          window.location.hash = targetHash;
+        }
+      }
+    }
+
+    function closeLabInPage(updateHash = true) {
+      const overlay = document.getElementById('labViewerOverlay');
+      const frame = document.getElementById('labViewerFrame');
+      if (!overlay) return;
+
+      overlay.classList.add('hidden');
+      document.body.style.overflow = '';
+      if (frame) frame.src = 'about:blank';
+      currentOpenLabId = null;
+
+      if (updateHash && window.location.hash.startsWith('#lab/')) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    }
+
+    function reloadLabInPage() {
+      const frame = document.getElementById('labViewerFrame');
+      if (!frame || !currentOpenLabId) return;
+      const lab = LABS.find(x => x.id === currentOpenLabId);
+      if (lab) frame.src = lab.file;
+    }
+
+    function syncLabFromHash() {
+      const match = window.location.hash.match(/^#lab\/([a-z0-9_-]+)$/i);
+      if (match) {
+        if (currentOpenLabId !== match[1]) {
+          openLabInPage(match[1], false);
+        }
+      } else if (currentOpenLabId !== null) {
+        closeLabInPage(false);
+      }
+    }
+
+    window.addEventListener('hashchange', syncLabFromHash);
   </script>
 </body>
 </html>
