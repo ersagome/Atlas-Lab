@@ -42,6 +42,87 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
+
+  <style id="anatolab-dark-theme">
+    html.dark { color-scheme: dark; }
+    html.dark body { background-color: #0b1120 !important; color: #e2e8f0 !important; }
+    html.dark header, html.dark nav { background-color: #0f172a !important; border-color: #1e293b !important; }
+    html.dark .bg-white { background-color: #0f172a !important; }
+    html.dark .bg-white\/90, html.dark .bg-white\/95 { background-color: rgba(15, 23, 42, 0.92) !important; }
+    html.dark .bg-slate-50, html.dark .bg-slate-50\/70, html.dark .bg-slate-50\/80, html.dark .bg-gray-50 { background-color: #131c31 !important; }
+    html.dark .bg-slate-100, html.dark .bg-gray-100 { background-color: #1e293b !important; }
+    html.dark .bg-slate-200, html.dark .bg-gray-200 { background-color: #334155 !important; }
+    html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-slate-100:hover { background-color: #1e293b !important; }
+    html.dark .hover\:bg-slate-200:hover { background-color: #334155 !important; }
+
+    html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/80,
+    html.dark .border-slate-300, html.dark .border-gray-200, html.dark .border-gray-100 { border-color: #1e293b !important; }
+
+    html.dark .text-slate-900, html.dark .text-gray-900 { color: #f8fafc !important; }
+    html.dark .text-slate-800, html.dark .text-gray-800 { color: #f1f5f9 !important; }
+    html.dark .text-slate-700, html.dark .text-gray-700 { color: #e2e8f0 !important; }
+    html.dark .text-slate-600, html.dark .text-gray-600 { color: #cbd5e1 !important; }
+    html.dark .text-slate-500, html.dark .text-gray-500 { color: #94a3b8 !important; }
+    html.dark .text-slate-400, html.dark .text-gray-400 { color: #94a3b8 !important; }
+
+    html.dark .tab-btn.active { color: #38bdf8 !important; }
+    html.dark .text-sky-700 { color: #38bdf8 !important; }
+    html.dark .text-sky-800 { color: #7dd3fc !important; }
+    html.dark .text-sky-900, html.dark .text-sky-950 { color: #e0f2fe !important; }
+
+    /* Soft tinted panels */
+    html.dark .bg-sky-50, html.dark .bg-sky-50\/40, html.dark .bg-sky-50\/50, html.dark .bg-blue-50, html.dark .bg-cyan-50 {
+      background-color: rgba(14, 165, 233, 0.12) !important; border-color: rgba(56, 189, 248, 0.25) !important;
+    }
+    html.dark .bg-amber-50, html.dark .bg-amber-50\/80, html.dark .bg-yellow-50, html.dark .bg-orange-50 {
+      background-color: rgba(245, 158, 11, 0.12) !important; border-color: rgba(251, 191, 36, 0.25) !important;
+    }
+    html.dark .text-amber-800, html.dark .text-amber-900, html.dark .text-amber-950 { color: #fde68a !important; }
+    html.dark .bg-emerald-50, html.dark .bg-teal-50, html.dark .bg-green-50, html.dark .bg-lime-50 {
+      background-color: rgba(16, 185, 129, 0.12) !important; border-color: rgba(52, 211, 153, 0.25) !important;
+    }
+    html.dark .text-emerald-800, html.dark .text-emerald-900, html.dark .text-teal-800 { color: #a7f3d0 !important; }
+    html.dark .bg-rose-50, html.dark .bg-red-50, html.dark .bg-pink-50 {
+      background-color: rgba(244, 63, 94, 0.12) !important; border-color: rgba(251, 113, 133, 0.25) !important;
+    }
+    html.dark .text-rose-800, html.dark .text-red-800 { color: #fecdd3 !important; }
+    html.dark .bg-indigo-50, html.dark .bg-violet-50, html.dark .bg-purple-50, html.dark .bg-fuchsia-50 {
+      background-color: rgba(139, 92, 246, 0.13) !important; border-color: rgba(167, 139, 250, 0.25) !important;
+    }
+    html.dark .text-indigo-800, html.dark .text-violet-800, html.dark .text-purple-800 { color: #ddd6fe !important; }
+
+    /* Form controls & code */
+    html.dark input[type="text"], html.dark input[type="search"], html.dark select, html.dark textarea {
+      background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #334155 !important;
+    }
+    html.dark code { background-color: #1e293b !important; color: #7dd3fc !important; border-color: #334155 !important; }
+
+    /* Keep anatomical SVG illustrations crisp on a clean light-framed canvas if they contain white-bg plates */
+    html.dark #masterBodySvg { background-color: #ffffff; border-radius: 0.75rem; }
+    html.dark .inter-svg { background-color: #f8fafc; border-radius: 0.75rem; }
+  </style>
+
+
+  <script id="anatolab-theme-sync">
+    (function() {
+      function applyTheme(theme) {
+        if (theme === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      }
+      try {
+        applyTheme(localStorage.getItem('anatolab_theme') || 'light');
+      } catch (e) {}
+      window.addEventListener('storage', function(e) {
+        if (e.key === 'anatolab_theme') applyTheme(e.newValue || 'light');
+      });
+      window.addEventListener('message', function(e) {
+        if (e.data && e.data.type === 'anatolab-theme') {
+          applyTheme(e.data.theme);
+        }
+      });
+    })();
+  </script>
+
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
 
